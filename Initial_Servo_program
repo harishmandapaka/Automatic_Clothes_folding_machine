@@ -1,0 +1,36 @@
+#include <Servo.h>
+
+Servo myServo;
+
+const int SERVO_PIN = 9;
+
+void setup()
+{
+  // SG90 orange/yellow signal wire is connected to D9
+  myServo.attach(SERVO_PIN);
+
+  // Start at center position
+  myServo.write(90);
+  delay(1000);
+}
+
+void loop()
+{
+  // Move from 0 degrees to 180 degrees
+  for (int angle = 0; angle <= 180; angle++)
+  {
+    myServo.write(angle);
+    delay(15);
+  }
+
+  delay(500);
+
+  // Move from 180 degrees back to 0 degrees
+  for (int angle = 180; angle >= 0; angle--)
+  {
+    myServo.write(angle);
+    delay(15);
+  }
+
+  delay(500);
+}
