@@ -1,58 +1,85 @@
+
 #include <Servo.h>
 
 Servo servo1;
 Servo servo2;
 
-const int servo1Pin = 9;
-const int servo2Pin = 10;
-const int buttonPin = 2;
+// Pin configuration
+const int SERVO1_PIN = 9;
+const int SERVO2_PIN = 10;
+const int BUTTON_PIN = 2;
 
-bool isOpen = false;
-bool lastButtonState = HIGH;
+// Servo positions
+const int HOME = 0;
+const int EXTENDED = 180;
+
+// KY-004 is active LOW
+const int BUTTON_PRESSED = LOW;
+
+bool at180 = false;
+bool buttonArmed = true;
 
 void setup() {
-  pinMode(buttonPin, INPUT_PULLUP);
+  Serial.begin(9600);
 
-  // Set target positions before attaching.
-  servo1.write(0);
-  servo2.write(0);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
 
-  servo1.attach(servo1Pin);
-  servo2.attach(servo2Pin);
+  // Set initial servo positions
+  servo1.write(HOME);
+  servo2.write(HOME);
+
+  servo1.attach(SERVO1_PIN);
+  servo2.attach(SERVO2_PIN);
 
   delay(1000);
+
+  Serial.println("System ready");
+  Serial.println("Both servos commanded to 0 degrees");
+  Serial.println("Press KY-004 button to start");
 }
 
 void loop() {
-  bool buttonState = digitalRead(buttonPin);
+  // Detect new button press
+  if (buttonArmed &&
+      digitalRead(BUTTON_PIN) == BUTTON_PRESSED) {
 
-  // Detect a new button press.
-  if (lastButtonState == HIGH && buttonState == LOW) {
     delay(30);  // Debounce
 
-    if (digitalRead(buttonPin) == LOW) {
-      if (!isOpen) {
-        // Move to 180 degrees
-        servo1.write(180);
-        delay(1000);
+    if (digitalRead(BUTTON_PIN) == BUTTON_PRESSED) {
+      buttonArmed = false;
 
-        servo2.write(180);
-        delay(1000);
+      int target = at180 ? HOME : EXTENDED;
 
-        isOpen = true;
-      } else {
-        // Return to 0 degrees
-        servo1.write(0);
-        delay(1000);
+      Serial.print("Moving to ");
+      Serial.println(target);
 
-        servo2.write(0);
-        delay(1000);
+      // Move first servo
+      servo1.write(target);
+      Serial.println("Servo 1 commanded");
 
-        isOpen = false;
-      }
+      // Wait 1 second
+      delay(1000);
+
+      // Move second servo
+      servo2.write(target);
+      Serial.println("Servo 2 commanded");
+
+      // Give servo 2 time to reach target
+      delay(1000);
+
+      at180 = !at180;
+
+      Serial.println("Sequence completed");
+      Serial.println("Waiting for next button press");
     }
   }
 
-  lastButtonState = digitalRead(buttonPin);
-  delay(10);
+  // Require button release before next operation
+  if (!buttonArmed && digitalRead(BUTTON_PIN) == HIGH) {
+    delay(30);
+
+    if (digitalRead(BUTTON_PIN) == HIGH) {
+      buttonArmed = true;
+    }
+  }
 }
