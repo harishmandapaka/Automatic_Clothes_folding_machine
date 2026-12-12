@@ -1,0 +1,33 @@
+#include <Servo.h>
+Servo servo1, servo2;   // servo 1 = left flap, servo 2 = right flap
+const byte SERVO1_PIN=9, SERVO2_PIN=10, BUTTON_PIN=2;
+const int HOME=0, FOLD=180;   // start at 0, fold to 180
+const int HOLD_MS=1000;       // wait 1 second at 180
+int pos1=HOME, pos2=HOME;
+const int STEP_DELAY_MS=5; // Motor speed: keep the same for every trial
+void moveSlow(Servo &s, int &pos, int target) {
+  int step=(target>pos)?1:-1;
+  while (pos!=target) {
+    pos+=step; s.write(pos); delay(STEP_DELAY_MS);
+  }
+}
+void setup() {
+  pinMode(BUTTON_PIN, INPUT_PULLUP);   // KY-004: S to D2, pressed = LOW
+  servo1.write(HOME); servo2.write(HOME);   // both start at 0
+  servo1.attach(SERVO1_PIN); servo2.attach(SERVO2_PIN);
+}
+void loop() {
+  if (digitalRead(BUTTON_PIN)==LOW) {        // wait for START
+    delay(30);                               // debounce
+    if (digitalRead(BUTTON_PIN)==LOW) {
+      moveSlow(servo1,pos1,FOLD);            // servo 1: 0 to 180
+      delay(HOLD_MS);                        // hold 1 second
+      moveSlow(servo1,pos1,HOME);            // servo 1: back to 0
+      moveSlow(servo2,pos2,FOLD);            // servo 2: 0 to 180
+      delay(HOLD_MS);                        // hold 1 second
+      moveSlow(servo2,pos2,HOME);            // servo 2: back to 0
+      while (digitalRead(BUTTON_PIN)==LOW) delay(10);  // wait for release
+      delay(30);
+    }
+  }
+}
