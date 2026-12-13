@@ -1,6 +1,6 @@
 #include <Servo.h>
 Servo servo1, servo2, servo3;   // 1 = left flap, 2 = right flap, 3 = bottom flap
-const byte SERVO1_PIN=9, SERVO2_PIN=10, SERVO3_PIN=11, BUTTON_PIN=2;
+const byte SERVO1_PIN=9, SERVO2_PIN=10, SERVO3_PIN=6, BUTTON_PIN=2;   // servo 3 on D6
 const int HOME=0, FOLD=180;   // start at 0, fold to 180
 const int HOLD_MS=1000;       // wait 1 second at 180
 const int STEP_DELAY_MS=5;    // Motor speed: keep the same for every trial
